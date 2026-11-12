@@ -3,7 +3,7 @@
   "short_name": "Rimbak",
   "lang": "da",
   "start_url": "./",
-  "scope": "./",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#f6f1e8",
   "theme_color": "#2f5d50",

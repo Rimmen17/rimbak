@@ -30,6 +30,12 @@ export async function signIn(name, password) {
   return loadProfile(data.user.id);
 }
 
+// The local part of the logged-in account's address ("joan"), used to match sister-site logins.
+export async function currentOwner() {
+  const { data } = await sb.auth.getSession();
+  return data.session?.user?.email?.split('@')[0] ?? null;
+}
+
 export async function signOut() {
   await sb.auth.signOut();
 }

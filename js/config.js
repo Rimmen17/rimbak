@@ -11,4 +11,15 @@ export const config = {
   // Public half of the key pair that signs notifications. The private half is
   // only in Supabase (Edge Functions, Secrets). Empty turns notifications off.
   vapidPublicKey: 'BOjQrTDBIC5HGOl-WKiho32GRPvRh1GUo6PZngF1QKzeV2fRXMLB9YEeOoOReLL2oJAfY7hUC5ib_NSB8YjWxEY',
+  // The sister sites Rimbak links to (js/hub.js). They share one other Supabase project;
+  // storageKey is where each site keeps its login and must match that site's own code.
+  sites: {
+    supabaseUrl: 'https://rdabjsryzearizqbafpu.supabase.co',
+    supabaseAnonKey: 'sb_publishable_WUhWksp7U4qkCj6kh3yZUg_B6AED-Ee',
+    list: [
+      { name: 'Krarim', path: '/krarim/', loginDomain: 'krarim.example', storageKey: 'sb-rdabjsryzearizqbafpu-auth-token' },
+      { name: 'Kririm', path: '/kririm/', loginDomain: 'kririm.example', storageKey: 'kririm-auth' },
+      { name: 'The Rimmens', path: '/rimmens/', loginDomain: 'rimmens.example', storageKey: 'rimmens-auth' },
+    ],
+  },
 };

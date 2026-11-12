@@ -2,8 +2,11 @@ import { config } from './config.js';
 import * as dates from './dates.js';
 import { renderList, renderMonth } from './views.js';
 import * as push from './push.js';
+import * as hub from './hub.js';
+import { el } from './dom.js';
 
 const demo = !config.supabaseUrl;
+const hubOn = !demo && Boolean(config.sites?.supabaseUrl) && Boolean(document.getElementById('sites'));
 // The button check covers a browser that still holds an older copy of the page.
 const pushOn = !demo && Boolean(config.vapidPublicKey) && Boolean(document.getElementById('push-toggle'));
 const backend = await import(demo ? './backend-demo.js' : './backend-supabase.js');
@@ -131,8 +134,26 @@ async function showMain() {
   $('login-view').hidden = true;
   $('main-view').hidden = false;
   $('user-name').textContent = state.user.name;
+  renderSites();
   await refresh();
   await syncPush();
+}
+
+// Links to the sister sites this person is logged in to on this device (js/hub.js).
+async function renderSites() {
+  const nav = $('sites');
+  nav.replaceChildren();
+  nav.hidden = true;
+  if (!hubOn) return;
+  try {
+    const owner = await backend.currentOwner();
+    const sites = hub.sitesFor(owner, config.sites.list, localStorage);
+    if (!sites.length) return;
+    nav.append(el('span', { text: 'Dine sider:' }), ...sites.map((s) => el('a', { href: s.path, text: s.name })));
+    nav.hidden = false;
+  } catch (err) {
+    console.error(err);
+  }
 }
 
 function openDialog(ev) {
@@ -160,8 +181,15 @@ $('login-form').addEventListener('submit', async (e) => {
   const error = $('login-error');
   error.hidden = true;
   try {
-    state.user = await backend.signIn($('login-name').value, $('login-password').value);
+    const name = $('login-name').value;
+    const password = $('login-password').value;
+    state.user = await backend.signIn(name, password);
     await showMain();
+    // Same name and password on the sister sites; the links appear for the ones that work.
+    if (hubOn) {
+      await hub.signInAll(config.sites, name, password);
+      await renderSites();
+    }
   } catch (err) {
     error.textContent = err.message;
     error.hidden = false;
