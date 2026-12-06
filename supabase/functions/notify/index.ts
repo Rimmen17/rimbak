@@ -2,8 +2,10 @@
 // reminder 24 hours before an event starts, and each answer to the person who
 // made the event (unless they have turned that off).
 //
-// Deployed as the Supabase Edge Function "notify" with JWT verification on;
-// the database calls it (see post_notify in supabase/schema.sql).
+// Deployed in Krarim's project as the Edge Function "rimbak-notify" with JWT
+// verification on (since 2026-12-06; before that "notify" in Rimbak's own project);
+// the database calls it (see rimbak.post_notify in supabase/move-to-krarim.sql).
+// It reads and writes Rimbak's own schema "rimbak".
 // It takes no input: it works out from the tables what is due and marks each
 // event as handled before sending, so extra calls never send anything twice.
 // Secrets (Edge Functions, Secrets): VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY,
@@ -33,7 +35,9 @@ Deno.serve(async () => {
   const missing = REQUIRED.filter((name) => !Deno.env.get(name));
   if (missing.length) return json({ error: 'missing settings', missing }, 500);
 
-  const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
+  const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, {
+    db: { schema: 'rimbak' },
+  });
   webpush.setVapidDetails(
     Deno.env.get('VAPID_SUBJECT')!,
     Deno.env.get('VAPID_PUBLIC_KEY')!,

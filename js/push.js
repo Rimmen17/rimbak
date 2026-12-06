@@ -24,12 +24,30 @@ export function blocked() {
   return supported() && Notification.permission === 'denied';
 }
 
-export async function init() {
+let serverKey = null;
+
+// True when a subscription was made with a different sending key (or the browser cannot tell).
+export function keyDiffers(subKey, wanted) {
+  if (!subKey || !wanted) return false;
+  const a = new Uint8Array(subKey);
+  return a.length !== wanted.length || a.some((b, i) => b !== wanted[i]);
+}
+
+export async function init(publicKey) {
+  serverKey = publicKey ? keyToBytes(publicKey) : null;
   if (supported()) registration = await navigator.serviceWorker.register('sw.js');
 }
 
+// A subscription made with an old sending key (before the move on 2026-12-06) can never
+// receive anything, so it is dropped and the device shows "Slå notifikationer til" again.
 export async function current() {
-  return registration ? registration.pushManager.getSubscription() : null;
+  if (!registration) return null;
+  const sub = await registration.pushManager.getSubscription();
+  if (sub && keyDiffers(sub.options?.applicationServerKey, serverKey)) {
+    await sub.unsubscribe().catch(() => {});
+    return null;
+  }
+  return sub;
 }
 
 // Must be called from a tap: the browser only asks for permission then.

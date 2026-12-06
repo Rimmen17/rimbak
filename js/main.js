@@ -274,7 +274,7 @@ $('event-form').addEventListener('submit', async (e) => {
 await run(async () => {
   await backend.init(config);
   // The calendar must work even where the notification part cannot start.
-  if (pushOn) await push.init().catch((err) => console.error(err));
+  if (pushOn) await push.init(config.vapidPublicKey).catch((err) => console.error(err));
   state.user = await backend.getSession();
   if (state.user) await showMain();
   else showLogin();

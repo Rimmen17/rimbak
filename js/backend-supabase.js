@@ -5,7 +5,10 @@ let domain;
 
 export async function init(config) {
   const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm');
-  sb = createClient(config.supabaseUrl, config.supabaseAnonKey);
+  sb = createClient(config.supabaseUrl, config.supabaseAnonKey, {
+    db: { schema: config.schema || 'public' },
+    auth: config.storageKey ? { storageKey: config.storageKey } : undefined,
+  });
   domain = config.loginDomain;
 }
 
