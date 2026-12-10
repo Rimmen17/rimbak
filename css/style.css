@@ -150,6 +150,7 @@ dialog h2 { margin-bottom: 16px; }
 }
 
 /* Calendar subscription (js/feed.js) */
+.feed-note { margin: 4px 0 8px; color: var(--muted); font-size: 0.9rem; }
 .feed p { margin: 4px 0 12px; color: var(--muted); font-size: 0.9rem; }
 .feed button.feed-show { width: 100%; margin-bottom: 14px; }
 .feed .feed-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
