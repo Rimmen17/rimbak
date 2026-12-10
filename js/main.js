@@ -4,6 +4,7 @@ import { renderList, renderMonth } from './views.js';
 import * as push from './push.js';
 import * as hub from './hub.js';
 import { mountFeed } from './feed.js';
+import { watchForUpdates } from './update.js';
 import { el } from './dom.js';
 
 const demo = !config.supabaseUrl;
@@ -312,3 +313,5 @@ await run(async () => {
   if (state.user) await showMain();
   else showLogin();
 });
+
+watchForUpdates();
