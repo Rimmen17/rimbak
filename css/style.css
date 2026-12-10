@@ -158,3 +158,4 @@ dialog h2 { margin-bottom: 16px; }
 .feed input { margin: 0 0 8px; font-size: 0.85rem; }
 .feed .feed-copy { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 8px; color: var(--muted); font-size: 0.9rem; }
 .feed .feed-error { color: var(--no, var(--danger)); }
+#share-row { margin-bottom: 14px; }

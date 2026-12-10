@@ -118,3 +118,17 @@ export async function setResponse(eventId, status, note) {
     .concat({ eventId, userId, status, note });
   save(db);
 }
+
+// Sharing with The Rimmens needs the real database.
+export async function canShareToRimmens() {
+  return false;
+}
+export async function sharedEventIds() {
+  return [];
+}
+export async function createSharedEvent() {
+  throw new Error('Virker kun på den rigtige side');
+}
+export async function shareToRimmens() {
+  throw new Error('Virker kun på den rigtige side');
+}

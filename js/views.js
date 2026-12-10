@@ -87,6 +87,7 @@ function eventCard(ev, state, h) {
       noteInput,
       answerSummary(ev, state),
       creator && el('p', { class: 'creator', text: `Oprettet af ${creator}` }),
+      state.shared?.has(ev.id) && el('p', { class: 'creator', text: 'Også på The Rimmens' }),
       mayChange && adminButtons(ev, h)));
 }
 

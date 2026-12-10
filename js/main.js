@@ -18,6 +18,9 @@ const state = {
   profiles: [],
   events: [],
   responses: new Map(),
+  // Events also on The Rimmens, and whether this person may share (has a The Rimmens login).
+  shared: new Set(),
+  canShare: false,
   view: 'list',
   cursor: new Date(),
   day: null,
@@ -53,8 +56,15 @@ async function refresh() {
   const monthStart = new Date(state.cursor.getFullYear(), state.cursor.getMonth(), 1);
   const from = state.view === 'month' && monthStart < today ? monthStart : today;
 
-  const [profiles, events] = await Promise.all([backend.listProfiles(), backend.listEvents(from.toISOString())]);
+  const [profiles, events, sharedIds, canShare] = await Promise.all([
+    backend.listProfiles(),
+    backend.listEvents(from.toISOString()),
+    backend.sharedEventIds(),
+    backend.canShareToRimmens(),
+  ]);
   const responses = await backend.listResponses(events.map((e) => e.id));
+  state.shared = new Set(sharedIds);
+  state.canShare = canShare;
 
   state.profiles = profiles;
   state.events = events;
@@ -163,6 +173,14 @@ function openDialog(ev) {
   form.dataset.id = ev?.id ?? '';
   $('event-error').hidden = true;
   $('dialog-title').textContent = ev ? 'Rediger begivenhed' : 'Ny begivenhed';
+  // Sharing with The Rimmens: offered to people with a login there; a shared event stays shared.
+  const shared = Boolean(ev && state.shared.has(ev.id));
+  $('share-row').hidden = !state.canShare && !shared;
+  form.elements.share.checked = shared;
+  form.elements.share.disabled = shared;
+  $('share-label').textContent = shared
+    ? 'Ligger også på The Rimmens (svarene er fælles)'
+    : 'Læg også på The Rimmens';
   if (ev) {
     const start = dates.splitIso(ev.startsAt);
     form.elements.title.value = ev.title;
@@ -261,14 +279,21 @@ $('event-form').addEventListener('submit', async (e) => {
   try {
     const title = f.title.value.trim();
     if (!title) throw new Error('Skriv en titel');
-    await backend.saveEvent({
+    const ev = {
       id: e.target.dataset.id || null,
       title,
       description: f.description.value.trim(),
       location: f.location.value.trim(),
       startsAt: dates.toIso(f.date.value, f.start.value),
       endsAt: dates.endIso(f.date.value, f.start.value, f.end.value),
-    });
+    };
+    const share = f.share.checked && !f.share.disabled && state.canShare;
+    if (share && !ev.id) {
+      await backend.createSharedEvent(ev);
+    } else {
+      await backend.saveEvent(ev);
+      if (share) await backend.shareToRimmens(ev.id);
+    }
     $('event-dialog').close();
     // Drop any day filter so the saved event is in view.
     state.day = null;

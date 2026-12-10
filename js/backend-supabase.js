@@ -116,3 +116,27 @@ export async function setResponse(eventId, status, note) {
 export async function calendarFeedToken(renew = false) {
   return check(await sb.rpc('calendar_feed_link', { renew }));
 }
+
+// Events shared with The Rimmens (supabase/shared-events.sql in the Krarim repository).
+// The answers stay here in responses; The Rimmens reads and writes them through the database.
+export async function canShareToRimmens() {
+  return Boolean(check(await sb.rpc('can_share_to_rimmens')));
+}
+
+export async function createSharedEvent(ev) {
+  return check(await sb.rpc('create_shared_event', {
+    p_title: ev.title,
+    p_description: ev.description,
+    p_location: ev.location,
+    p_starts_at: ev.startsAt,
+    p_ends_at: ev.endsAt,
+  }));
+}
+
+export async function shareToRimmens(eventId) {
+  check(await sb.rpc('share_to_rimmens', { p_event: eventId }));
+}
+
+export async function sharedEventIds() {
+  return check(await sb.rpc('shared_event_ids'));
+}
