@@ -148,3 +148,12 @@ dialog h2 { margin-bottom: 16px; }
 @media (prefers-reduced-motion: no-preference) {
   button { transition: background-color 0.15s, color 0.15s; }
 }
+
+/* Calendar subscription (js/feed.js) */
+.feed p { margin: 4px 0 12px; color: var(--muted); font-size: 0.9rem; }
+.feed button.feed-show { width: 100%; margin-bottom: 14px; }
+.feed .feed-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.feed a.feed-button { display: inline-flex; flex: 1 1 200px; align-items: center; justify-content: center; min-height: 44px; padding: 0 16px; border: 1px solid var(--accent); border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-weight: 600; text-align: center; text-decoration: none; }
+.feed input { margin: 0 0 8px; font-size: 0.85rem; }
+.feed .feed-copy { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 8px; color: var(--muted); font-size: 0.9rem; }
+.feed .feed-error { color: var(--no, var(--danger)); }

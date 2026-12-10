@@ -50,6 +50,10 @@
       </label>
     </div>
 
+    <div class="push">
+      <button type="button" id="open-feed" class="link">Få begivenhederne i din egen kalender</button>
+    </div>
+
     <nav class="toolbar">
       <div class="tabs" role="tablist">
         <button type="button" role="tab" id="tab-list" aria-selected="true">Liste</button>
@@ -91,6 +95,14 @@
         <button type="submit" class="primary">Gem</button>
       </div>
     </form>
+  </dialog>
+
+  <dialog id="feed-dialog">
+    <h2>Kalenderabonnement</h2>
+    <div id="feed-box" class="feed"></div>
+    <div class="actions">
+      <button type="button" id="feed-close" class="primary">Færdig</button>
+    </div>
   </dialog>
 
   <script type="module" src="js/main.js"></script>

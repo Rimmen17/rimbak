@@ -3,6 +3,7 @@ import * as dates from './dates.js';
 import { renderList, renderMonth } from './views.js';
 import * as push from './push.js';
 import * as hub from './hub.js';
+import { mountFeed } from './feed.js';
 import { el } from './dom.js';
 
 const demo = !config.supabaseUrl;
@@ -241,6 +242,13 @@ $('push-answers')?.addEventListener('change', (e) => run(async () => {
     throw err;
   }
 }));
+
+// Calendar subscription for Apple, Google and other calendar apps (js/feed.js).
+$('open-feed')?.addEventListener('click', () => {
+  mountFeed($('feed-box'), { supabaseUrl: config.supabaseUrl, getToken: backend.calendarFeedToken, demo });
+  $('feed-dialog').showModal();
+});
+$('feed-close')?.addEventListener('click', () => $('feed-dialog').close());
 
 $('new-event').addEventListener('click', () => openDialog(null));
 $('event-cancel').addEventListener('click', () => $('event-dialog').close());
