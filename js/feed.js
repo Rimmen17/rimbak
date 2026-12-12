@@ -8,6 +8,9 @@ import { el } from './dom.js';
 export const feedUrl = (supabaseUrl, token) => `${supabaseUrl.replace(/\/+$/, '')}/functions/v1/calendar-feed/${token}.ics`;
 export const webcalUrl = (url) => url.replace(/^https?:/, 'webcal:');
 export const googleUrl = (url) => `https://calendar.google.com/calendar/render?cid=${encodeURIComponent(webcalUrl(url))}`;
+// Outlook's "subscribe from web" page: outlook.live.com for private Outlook and Hotmail accounts,
+// outlook.office.com for work and school accounts. It takes the plain https address.
+export const outlookUrl = (url, work = false) => `https://outlook.${work ? 'office' : 'live'}.com/calendar/0/addfromweb?url=${encodeURIComponent(url)}`;
 
 // Fills box with the controls. getToken(renew) returns the logged-in account's token;
 // renew = true makes a new one, which stops the old link.
@@ -71,8 +74,10 @@ export function mountFeed(box, { supabaseUrl, getToken, demo = false }) {
         : 'Dit eget link. Del det ikke: alle der har linket, kan se kalenderen.' }),
       el('div', { class: 'feed-buttons' },
         el('a', { class: 'feed-button', href: webcalUrl(url), text: 'Tilføj til Apple Kalender' }),
-        el('a', { class: 'feed-button', href: googleUrl(url), target: '_blank', rel: 'noopener', text: 'Tilføj til Google Kalender' })),
-      el('p', { text: 'Google gøres bedst fra en computer og opdaterer typisk inden for nogle timer. Apple Kalender opdaterer oftere.' }),
+        el('a', { class: 'feed-button', href: googleUrl(url), target: '_blank', rel: 'noopener', text: 'Tilføj til Google Kalender' }),
+        el('a', { class: 'feed-button', href: outlookUrl(url), target: '_blank', rel: 'noopener', text: 'Tilføj til Outlook' }),
+        el('a', { class: 'feed-button', href: outlookUrl(url, true), target: '_blank', rel: 'noopener', text: 'Outlook (arbejde/skole)' })),
+      el('p', { text: 'Google og Outlook gøres bedst fra en computer og opdaterer typisk inden for nogle timer, Outlook nogle gange først efter et døgn. Apple Kalender opdaterer oftere.' }),
       input,
       el('div', { class: 'feed-copy' }, copy, copied),
       renew,
