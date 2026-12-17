@@ -2,7 +2,7 @@
 <html lang="da">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <meta name="robots" content="noindex, nofollow">
   <title>Rimbak</title>
   <meta name="theme-color" content="#2f5d50">
@@ -10,6 +10,8 @@
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="css/style.css">
+<style>html{touch-action:pan-x pan-y}</style>
+<script>/* No pinch zoom: iOS Safari ignores user-scalable=no */for(const e of["gesturestart","gesturechange","gestureend"])document.addEventListener(e,v=>v.preventDefault(),{passive:false});</script>
 </head>
 <body>
   <p id="status" class="status" role="status" hidden></p>
